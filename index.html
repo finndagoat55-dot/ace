@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ace — Metallic Gold</title>
+  <title>Ace — Waterfall Deck</title>
   <style>
     :root {
       --bg-dark: #070707;
@@ -19,8 +19,8 @@
       background-color: var(--bg-dark);
       color: var(--gold-light);
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      overflow-x: hidden;
-      min-height: 100vh;
+      overflow: hidden;
+      height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -29,12 +29,12 @@
 
     header {
       text-align: center;
-      margin-top: 40px;
+      margin-top: 30px;
       z-index: 10;
     }
 
     h1 {
-      font-size: 4rem;
+      font-size: 3.5rem;
       margin: 0;
       background: var(--gold-gradient);
       -webkit-background-clip: text;
@@ -46,49 +46,46 @@
     p {
       color: #8c8c8c;
       font-size: 1.1rem;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
-    /* Slinky Card Deck Stage */
+    /* Waterfall Stage */
     .stage {
       position: relative;
       width: 100%;
-      max-width: 600px;
-      height: 450px;
+      flex-grow: 1;
       perspective: 1000px;
-      margin-top: 30px;
+      overflow: hidden;
     }
 
     .card {
       position: absolute;
-      width: 160px;
-      height: 230px;
+      width: 130px;
+      height: 190px;
       background: linear-gradient(145deg, #161616, #0a0a0a);
       border: 2px solid var(--gold-primary);
-      border-radius: 12px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 0 15px rgba(212, 175, 55, 0.15);
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.8), inset 0 0 12px rgba(212, 175, 55, 0.15);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 15px;
+      padding: 12px;
       box-sizing: border-box;
       cursor: pointer;
-      left: 50%;
-      top: -250px;
-      transform: translateX(-50%) rotate(0deg);
-      opacity: 0;
-      animation: slinkyDrop 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      top: -220px;
+      animation: waterfallFlow var(--duration) linear infinite;
+      animation-delay: var(--delay);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .card:hover {
       border-color: var(--gold-light);
-      box-shadow: 0 15px 40px rgba(212, 175, 55, 0.4), inset 0 0 25px rgba(212, 175, 55, 0.3);
-      z-index: 100 !important;
+      box-shadow: 0 15px 35px rgba(212, 175, 55, 0.5), inset 0 0 20px rgba(212, 175, 55, 0.3);
+      z-index: 1000 !important;
     }
 
     .card-corner {
-      font-size: 1.2rem;
+      font-size: 1.1rem;
       font-weight: bold;
       background: var(--gold-gradient);
       -webkit-background-clip: text;
@@ -101,31 +98,29 @@
     }
 
     .card-center {
-      font-size: 3.5rem;
+      font-size: 2.8rem;
       text-align: center;
       background: var(--gold-gradient);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    /* Staggered Slinky Drop Animation with offsets */
-    @keyframes slinkyDrop {
+    @keyframes waterfallFlow {
       0% {
-        top: -300px;
+        top: -220px;
+        transform: translateX(var(--startX)) rotate(var(--startRot)) scale(0.9);
         opacity: 0;
-        transform: translateX(-50%) rotate(calc(var(--rot) * 2deg)) scale(0.8);
       }
-      60% {
+      10% {
         opacity: 1;
-        transform: translateX(calc(-50% + var(--dx))) translateY(var(--dy)) rotate(calc(var(--rot) + 5deg)) scale(1.05);
       }
-      80% {
-        transform: translateX(calc(-50% + var(--dx))) translateY(calc(var(--dy) - 15px)) rotate(calc(var(--rot) - 2deg)) scale(0.98);
+      90% {
+        opacity: 1;
       }
       100% {
-        top: 80px;
-        opacity: 1;
-        transform: translateX(calc(-50% + var(--dx))) translateY(var(--dy)) rotate(var(--rot)) scale(1);
+        top: 105vh;
+        transform: translateX(var(--endX)) rotate(var(--endRot)) scale(1);
+        opacity: 0;
       }
     }
   </style>
@@ -134,7 +129,7 @@
 
   <header>
     <h1>ACE</h1>
-    <p>Move your mouse across the screen to interact with the metallic deck</p>
+    <p>Metallic Gold Waterfall — Move your mouse to tilt the cascade</p>
   </header>
 
   <div class="stage" id="stage"></div>
@@ -142,29 +137,34 @@
   <script>
     const stage = document.getElementById('stage');
     const suits = ['♠', '♣', '♥', '♦'];
-    const values = ['A', 'K', 'Q', 'J', '10', '9'];
+    const values = ['A', 'K', 'Q', 'J', '10', '9', '8', '7'];
 
-    // Generate deck of cards with staggered delays (slinky drop effect)
-    const totalCards = 6;
+    const totalCards = 14;
     const cards = [];
 
     for (let i = 0; i < totalCards; i++) {
       const card = document.createElement('div');
       card.className = 'card';
-      
-      // Calculate fan positioning offsets
-      const spreadX = (i - totalCards / 2) * 55;
-      const rotation = (i - totalCards / 2) * 7;
-      const translateY = Math.abs(i - totalCards / 2) * 12;
 
-      card.style.setProperty('--dx', `${spreadX}px`);
-      card.style.setProperty('--dy', `${translateY}px`);
-      card.style.setProperty('--rot', `${rotation}deg`);
-      card.style.animationDelay = `${i * 0.15}s`;
-      card.style.zIndex = i + 1;
+      // Waterfall positioning variables
+      const screenWidth = window.innerWidth;
+      const laneWidth = screenWidth / totalCards;
+      const startX = (i * laneWidth) + (laneWidth / 2) - 65;
+      const endX = startX + ((Math.random() - 0.5) * 150);
+      const startRot = (Math.random() - 0.5) * 30;
+      const endRot = startRot + ((Math.random() - 0.5) * 60);
+      const duration = 5 + Math.random() * 3; // 5 to 8 seconds fall time
+      const delay = -i * (duration / totalCards); // Staggered continuous flow
 
-      const suit = suits[i % suits.length];
-      const val = values[i % values.length];
+      card.style.setProperty('--startX', `${startX}px`);
+      card.style.setProperty('--endX', `${endX}px`);
+      card.style.setProperty('--startRot', `${startRot}deg`);
+      card.style.setProperty('--endRot', `${endRot}deg`);
+      card.style.setProperty('--duration', `${duration}s`);
+      card.style.setProperty('--delay', `${delay}s`);
+
+      const suit = suits[Math.floor(Math.random() * suits.length)];
+      const val = values[Math.floor(Math.random() * values.length)];
 
       card.innerHTML = `
         <div class="card-corner">${val}<br>${suit}</div>
@@ -173,29 +173,15 @@
       `;
 
       stage.appendChild(card);
-      cards.push({ element: card, baseX: spreadX, baseY: translateY, baseRot: rotation });
+      cards.push({ element: card, baseStartX: startX });
     }
 
-    // Mouse interactive tilt & shift parallax effect
+    // Interactive mouse tilt across waterfall streams
     document.addEventListener('mousemove', (e) => {
-      const rect = stage.getBoundingClientRect();
-      const mouseX = e.clientX - rect.left - rect.width / 2;
-      const mouseY = e.clientY - rect.top - rect.height / 2;
-
+      const mouseXNorm = (e.clientX / window.innerWidth) - 0.5;
       cards.forEach((item, index) => {
-        const depth = (index + 1) * 0.05;
-        const moveX = item.baseX + (mouseX * depth);
-        const moveY = item.baseY + (mouseY * depth * 0.5);
-        const tiltX = -mouseY * 0.05;
-        const tiltY = mouseX * 0.05;
-
-        item.element.style.transform = `
-          translateX(calc(-50% + ${moveX}px)) 
-          translateY(${moveY}px) 
-          rotateX(${tiltX}deg) 
-          rotateY(${tiltY}deg) 
-          rotate(${item.baseRot}deg)
-        `;
+        const shift = mouseXNorm * (40 + (index % 3) * 20);
+        item.element.style.marginLeft = `${shift}px`;
       });
     });
   </script>
