@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ace — Slow Motion Waterfall</title>
+  <title>Ace — Card Spring Stream</title>
   <style>
     :root {
       --bg-dark: #070707;
@@ -49,10 +49,11 @@
       margin-top: 6px;
     }
 
-    /* Slow Motion Waterfall Stage */
+    /* Stream Stage */
     .stage {
       position: relative;
       width: 100%;
+      max-width: 300px;
       flex-grow: 1;
       perspective: 1000px;
       overflow: hidden;
@@ -60,6 +61,7 @@
 
     .card {
       position: absolute;
+      left: 50%;
       width: 130px;
       height: 190px;
       background: linear-gradient(145deg, #161616, #0a0a0a);
@@ -73,7 +75,8 @@
       box-sizing: border-box;
       cursor: pointer;
       top: -220px;
-      animation: slowWaterfall var(--duration) cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+      transform: translateX(-50%);
+      animation: springStream 10s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
       animation-delay: var(--delay);
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
@@ -105,10 +108,10 @@
       -webkit-text-fill-color: transparent;
     }
 
-    @keyframes slowWaterfall {
+    @keyframes springStream {
       0% {
         top: -220px;
-        transform: translateX(var(--startX)) rotate(var(--startRot)) scale(0.9);
+        transform: translateX(-50%) rotate(var(--startRot)) scale(0.9);
         opacity: 0;
       }
       15% {
@@ -119,7 +122,7 @@
       }
       100% {
         top: 105vh;
-        transform: translateX(var(--endX)) rotate(var(--endRot)) scale(1);
+        transform: translateX(-50%) rotate(var(--endRot)) scale(1);
         opacity: 0;
       }
     }
@@ -129,7 +132,7 @@
 
   <header>
     <h1>ACE</h1>
-    <p>Slow Motion Spring Waterfall — Move your mouse to guide the cascade</p>
+    <p>Metallic Gold Spring Stream</p>
   </header>
 
   <div class="stage" id="stage"></div>
@@ -139,29 +142,20 @@
     const suits = ['♠', '♣', '♥', '♦'];
     const values = ['A', 'K', 'Q', 'J', '10', '9', '8', '7', '6', '5'];
 
-    const totalCards = 16;
-    const cards = [];
+    const totalCards = 14;
 
     for (let i = 0; i < totalCards; i++) {
       const card = document.createElement('div');
       card.className = 'card';
 
-      const screenWidth = window.innerWidth;
-      const laneWidth = screenWidth / totalCards;
-      const startX = (i * laneWidth) + (laneWidth / 2) - 65;
-      const endX = startX + ((Math.random() - 0.5) * 80);
-      const startRot = (Math.random() - 0.5) * 15;
-      const endRot = startRot + ((Math.random() - 0.5) * 30);
-      
-      // Slow down duration to a graceful 12 to 16 seconds per card drop cycle
-      const duration = 12 + Math.random() * 4; 
+      const startRot = (Math.random() - 0.5) * 6;
+      const endRot = startRot + (Math.random() - 0.5) * 12;
+      const duration = 8 + Math.random() * 2; 
       const delay = -i * (duration / totalCards);
 
-      card.style.setProperty('--startX', `${startX}px`);
-      card.style.setProperty('--endX', `${endX}px`);
       card.style.setProperty('--startRot', `${startRot}deg`);
       card.style.setProperty('--endRot', `${endRot}deg`);
-      card.style.setProperty('--duration', `${duration}s`);
+      card.style.animationDuration = `${duration}s`;
       card.style.setProperty('--delay', `${delay}s`);
 
       const suit = suits[Math.floor(Math.random() * suits.length)];
@@ -174,16 +168,7 @@
       `;
 
       stage.appendChild(card);
-      cards.push({ element: card });
     }
-
-    document.addEventListener('mousemove', (e) => {
-      const mouseXNorm = (e.clientX / window.innerWidth) - 0.5;
-      cards.forEach((item, index) => {
-        const shift = mouseXNorm * (30 + (index % 3) * 15);
-        item.element.style.marginLeft = `${shift}px`;
-      });
-    });
   </script>
 
 </body>
