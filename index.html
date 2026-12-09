@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ace — Waterfall Deck</title>
+  <title>Ace — Slow Motion Waterfall</title>
   <style>
     :root {
       --bg-dark: #070707;
@@ -29,7 +29,7 @@
 
     header {
       text-align: center;
-      margin-top: 30px;
+      margin-top: 25px;
       z-index: 10;
     }
 
@@ -45,11 +45,11 @@
 
     p {
       color: #8c8c8c;
-      font-size: 1.1rem;
-      margin-top: 8px;
+      font-size: 1rem;
+      margin-top: 6px;
     }
 
-    /* Waterfall Stage */
+    /* Slow Motion Waterfall Stage */
     .stage {
       position: relative;
       width: 100%;
@@ -73,7 +73,7 @@
       box-sizing: border-box;
       cursor: pointer;
       top: -220px;
-      animation: waterfallFlow var(--duration) linear infinite;
+      animation: slowWaterfall var(--duration) cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
       animation-delay: var(--delay);
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
@@ -105,16 +105,16 @@
       -webkit-text-fill-color: transparent;
     }
 
-    @keyframes waterfallFlow {
+    @keyframes slowWaterfall {
       0% {
         top: -220px;
         transform: translateX(var(--startX)) rotate(var(--startRot)) scale(0.9);
         opacity: 0;
       }
-      10% {
+      15% {
         opacity: 1;
       }
-      90% {
+      85% {
         opacity: 1;
       }
       100% {
@@ -129,7 +129,7 @@
 
   <header>
     <h1>ACE</h1>
-    <p>Metallic Gold Waterfall — Move your mouse to tilt the cascade</p>
+    <p>Slow Motion Spring Waterfall — Move your mouse to guide the cascade</p>
   </header>
 
   <div class="stage" id="stage"></div>
@@ -137,24 +137,25 @@
   <script>
     const stage = document.getElementById('stage');
     const suits = ['♠', '♣', '♥', '♦'];
-    const values = ['A', 'K', 'Q', 'J', '10', '9', '8', '7'];
+    const values = ['A', 'K', 'Q', 'J', '10', '9', '8', '7', '6', '5'];
 
-    const totalCards = 14;
+    const totalCards = 16;
     const cards = [];
 
     for (let i = 0; i < totalCards; i++) {
       const card = document.createElement('div');
       card.className = 'card';
 
-      // Waterfall positioning variables
       const screenWidth = window.innerWidth;
       const laneWidth = screenWidth / totalCards;
       const startX = (i * laneWidth) + (laneWidth / 2) - 65;
-      const endX = startX + ((Math.random() - 0.5) * 150);
-      const startRot = (Math.random() - 0.5) * 30;
-      const endRot = startRot + ((Math.random() - 0.5) * 60);
-      const duration = 5 + Math.random() * 3; // 5 to 8 seconds fall time
-      const delay = -i * (duration / totalCards); // Staggered continuous flow
+      const endX = startX + ((Math.random() - 0.5) * 80);
+      const startRot = (Math.random() - 0.5) * 15;
+      const endRot = startRot + ((Math.random() - 0.5) * 30);
+      
+      // Slow down duration to a graceful 12 to 16 seconds per card drop cycle
+      const duration = 12 + Math.random() * 4; 
+      const delay = -i * (duration / totalCards);
 
       card.style.setProperty('--startX', `${startX}px`);
       card.style.setProperty('--endX', `${endX}px`);
@@ -173,14 +174,13 @@
       `;
 
       stage.appendChild(card);
-      cards.push({ element: card, baseStartX: startX });
+      cards.push({ element: card });
     }
 
-    // Interactive mouse tilt across waterfall streams
     document.addEventListener('mousemove', (e) => {
       const mouseXNorm = (e.clientX / window.innerWidth) - 0.5;
       cards.forEach((item, index) => {
-        const shift = mouseXNorm * (40 + (index % 3) * 20);
+        const shift = mouseXNorm * (30 + (index % 3) * 15);
         item.element.style.marginLeft = `${shift}px`;
       });
     });
