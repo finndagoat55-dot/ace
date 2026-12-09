@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ace — Metallic Gold</title>
+  <style>
+    :root {
+      --bg-dark: #070707;
+      --gold-primary: #d4af37;
+      --gold-light: #f3e5ab;
+      --gold-dark: #996515;
+      --gold-gradient: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-dark);
+      color: var(--gold-light);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    header {
+      text-align: center;
+      margin-top: 40px;
+      z-index: 10;
+    }
+
+    h1 {
+      font-size: 4rem;
+      margin: 0;
+      background: var(--gold-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+      letter-spacing: 2px;
+    }
+
+    p {
+      color: #8c8c8c;
+      font-size: 1.1rem;
+      margin-top: 10px;
+    }
+
+    /* Slinky Card Deck Stage */
+    .stage {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      height: 450px;
+      perspective: 1000px;
+      margin-top: 30px;
+    }
+
+    .card {
+      position: absolute;
+      width: 160px;
+      height: 230px;
+      background: linear-gradient(145deg, #161616, #0a0a0a);
+      border: 2px solid var(--gold-primary);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 0 15px rgba(212, 175, 55, 0.15);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 15px;
+      box-sizing: border-box;
+      cursor: pointer;
+      left: 50%;
+      top: -250px;
+      transform: translateX(-50%) rotate(0deg);
+      opacity: 0;
+      animation: slinkyDrop 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: var(--gold-light);
+      box-shadow: 0 15px 40px rgba(212, 175, 55, 0.4), inset 0 0 25px rgba(212, 175, 55, 0.3);
+      z-index: 100 !important;
+    }
+
+    .card-corner {
+      font-size: 1.2rem;
+      font-weight: bold;
+      background: var(--gold-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .card-corner.bottom {
+      align-self: flex-end;
+      transform: rotate(180deg);
+    }
+
+    .card-center {
+      font-size: 3.5rem;
+      text-align: center;
+      background: var(--gold-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Staggered Slinky Drop Animation with offsets */
+    @keyframes slinkyDrop {
+      0% {
+        top: -300px;
+        opacity: 0;
+        transform: translateX(-50%) rotate(calc(var(--rot) * 2deg)) scale(0.8);
+      }
+      60% {
+        opacity: 1;
+        transform: translateX(calc(-50% + var(--dx))) translateY(var(--dy)) rotate(calc(var(--rot) + 5deg)) scale(1.05);
+      }
+      80% {
+        transform: translateX(calc(-50% + var(--dx))) translateY(calc(var(--dy) - 15px)) rotate(calc(var(--rot) - 2deg)) scale(0.98);
+      }
+      100% {
+        top: 80px;
+        opacity: 1;
+        transform: translateX(calc(-50% + var(--dx))) translateY(var(--dy)) rotate(var(--rot)) scale(1);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>ACE</h1>
+    <p>Move your mouse across the screen to interact with the metallic deck</p>
+  </header>
+
+  <div class="stage" id="stage"></div>
+
+  <script>
+    const stage = document.getElementById('stage');
+    const suits = ['♠', '♣', '♥', '♦'];
+    const values = ['A', 'K', 'Q', 'J', '10', '9'];
+
+    // Generate deck of cards with staggered delays (slinky drop effect)
+    const totalCards = 6;
+    const cards = [];
+
+    for (let i = 0; i < totalCards; i++) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      
+      // Calculate fan positioning offsets
+      const spreadX = (i - totalCards / 2) * 55;
+      const rotation = (i - totalCards / 2) * 7;
+      const translateY = Math.abs(i - totalCards / 2) * 12;
+
+      card.style.setProperty('--dx', `${spreadX}px`);
+      card.style.setProperty('--dy', `${translateY}px`);
+      card.style.setProperty('--rot', `${rotation}deg`);
+      card.style.animationDelay = `${i * 0.15}s`;
+      card.style.zIndex = i + 1;
+
+      const suit = suits[i % suits.length];
+      const val = values[i % values.length];
+
+      card.innerHTML = `
+        <div class="card-corner">${val}<br>${suit}</div>
+        <div class="card-center">${suit}</div>
+        <div class="card-corner bottom">${val}<br>${suit}</div>
+      `;
+
+      stage.appendChild(card);
+      cards.push({ element: card, baseX: spreadX, baseY: translateY, baseRot: rotation });
+    }
+
+    // Mouse interactive tilt & shift parallax effect
+    document.addEventListener('mousemove', (e) => {
+      const rect = stage.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left - rect.width / 2;
+      const mouseY = e.clientY - rect.top - rect.height / 2;
+
+      cards.forEach((item, index) => {
+        const depth = (index + 1) * 0.05;
+        const moveX = item.baseX + (mouseX * depth);
+        const moveY = item.baseY + (mouseY * depth * 0.5);
+        const tiltX = -mouseY * 0.05;
+        const tiltY = mouseX * 0.05;
+
+        item.element.style.transform = `
+          translateX(calc(-50% + ${moveX}px)) 
+          translateY(${moveY}px) 
+          rotateX(${tiltX}deg) 
+          rotateY(${tiltY}deg) 
+          rotate(${item.baseRot}deg)
+        `;
+      });
+    });
+  </script>
+
+</body>
+</html>
