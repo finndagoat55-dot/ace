@@ -36,6 +36,7 @@
       align-items: center;
       justify-content: center;
       perspective: 1000px;
+      cursor: pointer;
     }
 
     /* Main Ace Card */
@@ -54,6 +55,7 @@
       box-sizing: border-box;
       z-index: 5;
       transition: transform 0.3s ease;
+      pointer-events: none; /* Let stage capture hover reliably */
     }
 
     .card.exploding {
@@ -101,7 +103,7 @@
       opacity: 0;
     }
 
-    /* Slow Flying Arrows (Takes ~5 seconds total for sequence) */
+    /* Slow Flying Arrows */
     .incoming-arrow {
       position: absolute;
       width: 250px;
@@ -315,11 +317,10 @@
     const menuCard = document.getElementById('menuCard');
     let triggered = false;
 
-    mainCard.addEventListener('mouseenter', () => {
+    stage.addEventListener('mouseenter', () => {
       if (triggered) return;
       triggered = true;
 
-      // 4 arrows taking 5 seconds total (1.25s intervals)
       const arrowsData = [
         { startX: -300, startY: -150, rot: 25, hX: '30%', hY: '30%', hRot: '15deg' },
         { startX: 300, startY: -150, rot: -25, hX: '70%', hY: '40%', hRot: '-35deg' },
@@ -336,14 +337,12 @@
           arrow.style.transform = `rotate(${data.rot}deg)`;
           stage.appendChild(arrow);
 
-          // Slow glide across taking 0.8 seconds
           setTimeout(() => {
             arrow.style.transition = 'all 0.8s cubic-bezier(0.1, 0.7, 0.1, 1)';
             arrow.style.opacity = '1';
             arrow.style.transform = `translate(${-data.startX * 0.8}px, ${-data.startY * 0.8}px) rotate(${data.rot}deg)`;
           }, 50);
 
-          // Punch ripped hole
           setTimeout(() => {
             const hole = document.createElement('div');
             hole.className = 'hole';
@@ -354,7 +353,6 @@
             mainCard.appendChild(hole);
           }, 450);
 
-          // Remove arrow
           setTimeout(() => {
             arrow.remove();
             if (index === 3) {
@@ -362,7 +360,7 @@
             }
           }, 850);
 
-        }, index * 1250); // 1250ms * 4 = 5 seconds total
+        }, index * 1250); 
       });
     });
 
@@ -432,4 +430,40 @@
     }
 
     // Higher / Lower code
-    let current
+    let currentCardVal = 7;
+    function hlGuess(guess) {
+      let nextCardVal = Math.floor(Math.random() * 12) + 2;
+      let result = '';
+      if(nextCardVal === currentCardVal) {
+        result = `It was a tie (${nextCardVal})! Try again.`;
+      } else if((guess === 'higher' && nextCardVal > currentCardVal) || (guess === 'lower' && nextCardVal < currentCardVal)) {
+        result = `Correct! Card was ${nextCardVal}. You win!`;
+      } else {
+        result = `Wrong! Card was ${nextCardVal}. Dealer wins!`;
+      }
+      currentCardVal = nextCardVal;
+      document.getElementById('hl-card').innerText = currentCardVal;
+      document.getElementById('hl-text').innerHTML = `${result}<br>New Card: <b>${currentCardVal}</b>`;
+    }
+
+    // Gold Clicker code
+    let gold = 0;
+    function mineGold() {
+      gold += Math.floor(Math.random() * 5) + 1;
+      document.getElementById('gold-count').innerText = gold;
+    }
+
+    // Card Showdown code
+    function playShowdown() {
+      let userCard = Math.floor(Math.random() * 13) + 1;
+      let dealerCard = Math.floor(Math.random() * 13) + 1;
+      let msg = `You drew <b>${userCard}</b> | Dealer drew <b>${dealerCard}</b>.<br>`;
+      if(userCard > dealerCard) msg += "Victory! Your card is higher!";
+      else if(userCard < dealerCard) msg += "Defeat! Dealer's card is higher!";
+      else msg += "It's a tie!";
+      document.getElementById('sd-text').innerHTML = msg;
+    }
+  </script>
+
+</body>
+</html>
