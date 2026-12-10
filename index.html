@@ -1,469 +1,80 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ace — Interactive Vault & Games</title>
-  <style>
-    :root {
-      --bg-dark: #070707;
-      --gold-primary: #d4af37;
-      --gold-light: #f3e5ab;
-      --gold-dark: #996515;
-      --gold-gradient: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ace — Vault & Games</title>
+    <style>
+        :root {
+            --bg-color: #0b0b0b;
+            --card-bg: #141414;
+            --accent-color: #ff1e1e;
+            --accent-glow: rgba(255, 30, 30, 0.4);
+            --text-color: #f0f0f0;
+        }
 
-    body {
-      margin: 0;
-      padding: 0;
-      background-color: var(--bg-dark);
-      color: var(--gold-light);
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      overflow: hidden;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
 
-    /* Stage */
-    .stage {
-      position: relative;
-      width: 400px;
-      height: 500px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      perspective: 1000px;
-      cursor: pointer;
-    }
+        h1 {
+            color: var(--accent-color);
+            text-shadow: 0 0 10px var(--accent-glow);
+            margin-bottom: 5px;
+        }
 
-    /* Main Ace Card */
-    .card {
-      position: absolute;
-      width: 160px;
-      height: 230px;
-      background: linear-gradient(145deg, #161616, #0a0a0a);
-      border: 2px solid var(--gold-primary);
-      border-radius: 12px;
-      box-shadow: 0 15px 35px rgba(0,0,0,0.9), inset 0 0 15px rgba(212, 175, 55, 0.2);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 15px;
-      box-sizing: border-box;
-      z-index: 5;
-      transition: transform 0.3s ease;
-      pointer-events: none; /* Let stage capture hover reliably */
-    }
+        p {
+            color: #888;
+            margin-bottom: 30px;
+        }
 
-    .card.exploding {
-      animation: explodeCard 0.5s forwards ease-in;
-    }
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            width: 100%;
+            max-width: 800px;
+        }
 
-    @keyframes explodeCard {
-      0% { transform: scale(1) rotate(0deg); opacity: 1; }
-      50% { transform: scale(1.3) rotate(15deg); filter: brightness(2); }
-      100% { transform: scale(0) rotate(45deg); opacity: 0; }
-    }
+        .game-card {
+            background-color: var(--card-bg);
+            border: 2px solid var(--accent-color);
+            box-shadow: 0 0 10px var(--accent-glow);
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: bold;
+            transition: 0.2s ease;
+        }
 
-    .card-corner {
-      font-size: 1.3rem;
-      font-weight: bold;
-      background: var(--gold-gradient);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .card-corner.bottom {
-      align-self: flex-end;
-      transform: rotate(180deg);
-    }
-
-    .card-center {
-      font-size: 4rem;
-      text-align: center;
-      background: var(--gold-gradient);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    /* Jagged Ripped Holes in the Card */
-    .hole {
-      position: absolute;
-      width: 16px;
-      height: 16px;
-      background: #000;
-      border: 2px dashed var(--gold-dark);
-      border-radius: 30% 70% 50% 50% / 30% 30% 70% 70%;
-      box-shadow: inset 0 0 8px #000, 0 0 5px rgba(212,175,55,0.4);
-      z-index: 6;
-      transform: translate(-50%, -50%) rotate(var(--hRot));
-      opacity: 0;
-    }
-
-    /* Slow Flying Arrows */
-    .incoming-arrow {
-      position: absolute;
-      width: 250px;
-      height: 4px;
-      background: var(--gold-gradient);
-      z-index: 10;
-      pointer-events: none;
-      opacity: 0;
-    }
-
-    .incoming-arrow::after {
-      content: '';
-      position: absolute;
-      right: 0;
-      top: -6px;
-      width: 0;
-      height: 0;
-      border-top: 8px solid transparent;
-      border-bottom: 8px solid transparent;
-      border-left: 16px solid var(--gold-light);
-    }
-
-    /* Gold Suit Particle Rain */
-    .particle {
-      position: absolute;
-      font-size: 1.2rem;
-      background: var(--gold-gradient);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      pointer-events: none;
-      z-index: 20;
-      animation: fallParticle 1s linear forwards;
-    }
-
-    @keyframes fallParticle {
-      0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
-      100% { transform: translate(var(--tx), var(--ty)) scale(0.3) rotate(360deg); opacity: 0; }
-    }
-
-    /* Menu Layout / Dashboard Card */
-    .menu-card {
-      position: absolute;
-      width: 360px;
-      height: 440px;
-      background: linear-gradient(145deg, #121212, #050505);
-      border: 3px solid var(--gold-primary);
-      border-radius: 16px;
-      box-shadow: 0 20px 50px rgba(212,175,55,0.3);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      padding: 25px;
-      box-sizing: border-box;
-      z-index: 30;
-      opacity: 0;
-      transform: scale(0.1) rotate(-180deg);
-      transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      pointer-events: none;
-    }
-
-    .menu-card.active {
-      opacity: 1;
-      transform: scale(1) rotate(0deg);
-      pointer-events: auto;
-    }
-
-    .menu-title {
-      font-size: 1.8rem;
-      font-weight: bold;
-      background: var(--gold-gradient);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 15px;
-      letter-spacing: 2px;
-    }
-
-    .menu-btn {
-      width: 100%;
-      padding: 10px;
-      margin: 6px 0;
-      background: linear-gradient(145deg, #1a1a1a, #0d0d0d);
-      border: 2px solid var(--gold-dark);
-      color: var(--gold-light);
-      font-size: 1rem;
-      font-weight: bold;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-
-    .menu-btn:hover {
-      border-color: var(--gold-light);
-      background: var(--gold-primary);
-      color: #000;
-      box-shadow: 0 0 15px rgba(212,175,55,0.5);
-    }
-
-    /* Game Interface Container */
-    .game-container {
-      position: absolute;
-      width: 360px;
-      height: 440px;
-      background: linear-gradient(145deg, #121212, #050505);
-      border: 3px solid var(--gold-primary);
-      border-radius: 16px;
-      box-shadow: 0 20px 50px rgba(212,175,55,0.3);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 25px;
-      box-sizing: border-box;
-      z-index: 40;
-    }
-
-    .game-container.active {
-      display: flex;
-    }
-
-    .game-header {
-      font-size: 1.4rem;
-      font-weight: bold;
-      background: var(--gold-gradient);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .game-screen {
-      text-align: center;
-      font-size: 1.1rem;
-      color: #ccc;
-    }
-
-    .back-btn {
-      padding: 6px 15px;
-      background: transparent;
-      border: 1px solid var(--gold-dark);
-      color: var(--gold-light);
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    .back-btn:hover {
-      border-color: var(--gold-light);
-    }
-  </style>
+        .game-card:hover {
+            background-color: var(--accent-color);
+            color: #000;
+            transform: scale(1.03);
+        }
+    </style>
 </head>
 <body>
 
-  <div class="stage" id="stage">
-    <!-- Ace Card -->
-    <div class="card" id="mainCard">
-      <div class="card-corner">A<br>♠</div>
-      <div class="card-center">♠</div>
-      <div class="card-corner bottom">A<br>♠</div>
+    <h1>ACE VAULT</h1>
+    <p>Select a game to play</p>
+
+    <div class="game-grid">
+        <!-- Add your game links here -->
+        <a href="games/2048.html" class="game-card">2048</a>
+        <a href="games/flappy-bird.html" class="game-card">Flappy Bird</a>
+        <a href="games/backrooms.html" class="game-card">Backrooms</a>
     </div>
-
-    <!-- Menu Dashboard -->
-    <div class="menu-card" id="menuCard">
-      <div class="menu-title">VAULT GAMES</div>
-      <button class="menu-btn" onclick="openGame('blackjack')">♠ Blackjack 21</button>
-      <button class="menu-btn" onclick="openGame('higherlower')">♣ Higher / Lower</button>
-      <button class="menu-btn" onclick="openGame('goldclicker')">♥ Gold Clicker</button>
-      <button class="menu-btn" onclick="openGame('showdown')">♦ Card Showdown</button>
-    </div>
-
-    <!-- 1. Blackjack Game -->
-    <div class="game-container" id="game-blackjack">
-      <div class="game-header">♠ BLACKJACK 21</div>
-      <div class="game-screen" id="bj-text">Your Total: <span id="bj-score">0</span><br>Dealer Total: <span id="bj-dealer">0</span></div>
-      <div style="display:flex; gap:10px; width:100%;">
-        <button class="menu-btn" onclick="bjHit()">Hit</button>
-        <button class="menu-btn" onclick="bjStand()">Stand</button>
-      </div>
-      <button class="back-btn" onclick="closeGame()">Back to Menu</button>
-    </div>
-
-    <!-- 2. Higher / Lower Game -->
-    <div class="game-container" id="game-higherlower">
-      <div class="game-header">♣ HIGHER / LOWER</div>
-      <div class="game-screen" id="hl-text">Current Card: <span id="hl-card" style="font-size:2rem; color:var(--gold-light);">7</span><br>Will next card be higher or lower?</div>
-      <div style="display:flex; gap:10px; width:100%;">
-        <button class="menu-btn" onclick="hlGuess('higher')">Higher</button>
-        <button class="menu-btn" onclick="hlGuess('lower')">Lower</button>
-      </div>
-      <button class="back-btn" onclick="closeGame()">Back to Menu</button>
-    </div>
-
-    <!-- 3. Gold Clicker Game -->
-    <div class="game-container" id="game-goldclicker">
-      <div class="game-header">♥ GOLD CLICKER</div>
-      <div class="game-screen">Gold Stash: <span id="gold-count" style="font-size:2.5rem; color:var(--gold-light);">0</span></div>
-      <button class="menu-btn" onclick="mineGold()" style="padding:18px; font-size:1.2rem;">⛏️ Mine Gold</button>
-      <button class="back-btn" onclick="closeGame()">Back to Menu</button>
-    </div>
-
-    <!-- 4. Card Showdown Game -->
-    <div class="game-container" id="game-showdown">
-      <div class="game-header">♦ CARD SHOWDOWN</div>
-      <div class="game-screen" id="sd-text">Draw a card to beat the dealer's card!</div>
-      <button class="menu-btn" onclick="playShowdown()">Draw Card</button>
-      <button class="back-btn" onclick="closeGame()">Back to Menu</button>
-    </div>
-  </div>
-
-  <script>
-    const stage = document.getElementById('stage');
-    const mainCard = document.getElementById('mainCard');
-    const menuCard = document.getElementById('menuCard');
-    let triggered = false;
-
-    stage.addEventListener('mouseenter', () => {
-      if (triggered) return;
-      triggered = true;
-
-      const arrowsData = [
-        { startX: -300, startY: -150, rot: 25, hX: '30%', hY: '30%', hRot: '15deg' },
-        { startX: 300, startY: -150, rot: -25, hX: '70%', hY: '40%', hRot: '-35deg' },
-        { startX: -300, startY: 150, rot: -20, hX: '40%', hY: '70%', hRot: '45deg' },
-        { startX: 300, startY: 150, rot: 20, hX: '65%', hY: '65%', hRot: '-10deg' }
-      ];
-
-      arrowsData.forEach((data, index) => {
-        setTimeout(() => {
-          const arrow = document.createElement('div');
-          arrow.className = 'incoming-arrow';
-          arrow.style.left = `calc(50% + ${data.startX}px)`;
-          arrow.style.top = `calc(50% + ${data.startY}px)`;
-          arrow.style.transform = `rotate(${data.rot}deg)`;
-          stage.appendChild(arrow);
-
-          setTimeout(() => {
-            arrow.style.transition = 'all 0.8s cubic-bezier(0.1, 0.7, 0.1, 1)';
-            arrow.style.opacity = '1';
-            arrow.style.transform = `translate(${-data.startX * 0.8}px, ${-data.startY * 0.8}px) rotate(${data.rot}deg)`;
-          }, 50);
-
-          setTimeout(() => {
-            const hole = document.createElement('div');
-            hole.className = 'hole';
-            hole.style.left = data.hX;
-            hole.style.top = data.hY;
-            hole.style.setProperty('--hRot', data.hRot);
-            hole.style.opacity = '1';
-            mainCard.appendChild(hole);
-          }, 450);
-
-          setTimeout(() => {
-            arrow.remove();
-            if (index === 3) {
-              setTimeout(() => { explodeAndReveal(); }, 500);
-            }
-          }, 850);
-
-        }, index * 1250); 
-      });
-    });
-
-    function explodeAndReveal() {
-      const cardRect = mainCard.getBoundingClientRect();
-      const suits = ['♠', '♣', '♥', '♦'];
-
-      for (let i = 0; i < 40; i++) {
-        const p = document.createElement('div');
-        p.className = 'particle';
-        p.innerText = suits[Math.floor(Math.random() * suits.length)];
-        p.style.left = `${cardRect.width / 2}px`;
-        p.style.top = `${cardRect.height / 2}px`;
-
-        const angle = Math.random() * Math.PI * 2;
-        const distance = 100 + Math.random() * 200;
-        p.style.setProperty('--tx', `${Math.cos(angle) * distance}px`);
-        p.style.setProperty('--ty', `${Math.sin(angle) * distance}px`);
-        mainCard.appendChild(p);
-      }
-
-      mainCard.classList.add('exploding');
-      setTimeout(() => {
-        mainCard.style.display = 'none';
-        menuCard.classList.add('active');
-      }, 400);
-    }
-
-    // Mini-game Logic
-    function openGame(gameId) {
-      menuCard.classList.remove('active');
-      document.getElementById(`game-${gameId}`).classList.add('active');
-      if(gameId === 'blackjack') resetBj();
-    }
-
-    function closeGame() {
-      document.querySelectorAll('.game-container').forEach(el => el.classList.remove('active'));
-      menuCard.classList.add('active');
-    }
-
-    // Blackjack code
-    let bjPlayerScore = 0;
-    let bjDealerScore = 0;
-    function resetBj() {
-      bjPlayerScore = Math.floor(Math.random() * 8) + 12;
-      bjDealerScore = Math.floor(Math.random() * 6) + 14;
-      document.getElementById('bj-score').innerText = bjPlayerScore;
-      document.getElementById('bj-dealer').innerText = '??';
-      document.getElementById('bj-text').innerHTML = `Your Total: <b>${bjPlayerScore}</b><br>Dealer shows: <b>${bjDealerScore - 4}</b>`;
-    }
-    function bjHit() {
-      bjPlayerScore += Math.floor(Math.random() * 5) + 2;
-      document.getElementById('bj-score').innerText = bjPlayerScore;
-      if (bjPlayerScore > 21) {
-        document.getElementById('bj-text').innerHTML = `Bust! You got ${bjPlayerScore}. Dealer wins!`;
-      }
-    }
-    function bjStand() {
-      document.getElementById('bj-dealer').innerText = bjDealerScore;
-      if (bjPlayerScore > 21) {
-        document.getElementById('bj-text').innerHTML = `You busted with ${bjPlayerScore}!`;
-      } else if (bjPlayerScore > bjDealerScore || bjDealerScore > 21) {
-        document.getElementById('bj-text').innerHTML = `You win with ${bjPlayerScore} over dealer's ${bjDealerScore}!`;
-      } else {
-        document.getElementById('bj-text').innerHTML = `Dealer wins with ${bjDealerScore} against your ${bjPlayerScore}.`;
-      }
-    }
-
-    // Higher / Lower code
-    let currentCardVal = 7;
-    function hlGuess(guess) {
-      let nextCardVal = Math.floor(Math.random() * 12) + 2;
-      let result = '';
-      if(nextCardVal === currentCardVal) {
-        result = `It was a tie (${nextCardVal})! Try again.`;
-      } else if((guess === 'higher' && nextCardVal > currentCardVal) || (guess === 'lower' && nextCardVal < currentCardVal)) {
-        result = `Correct! Card was ${nextCardVal}. You win!`;
-      } else {
-        result = `Wrong! Card was ${nextCardVal}. Dealer wins!`;
-      }
-      currentCardVal = nextCardVal;
-      document.getElementById('hl-card').innerText = currentCardVal;
-      document.getElementById('hl-text').innerHTML = `${result}<br>New Card: <b>${currentCardVal}</b>`;
-    }
-
-    // Gold Clicker code
-    let gold = 0;
-    function mineGold() {
-      gold += Math.floor(Math.random() * 5) + 1;
-      document.getElementById('gold-count').innerText = gold;
-    }
-
-    // Card Showdown code
-    function playShowdown() {
-      let userCard = Math.floor(Math.random() * 13) + 1;
-      let dealerCard = Math.floor(Math.random() * 13) + 1;
-      let msg = `You drew <b>${userCard}</b> | Dealer drew <b>${dealerCard}</b>.<br>`;
-      if(userCard > dealerCard) msg += "Victory! Your card is higher!";
-      else if(userCard < dealerCard) msg += "Defeat! Dealer's card is higher!";
-      else msg += "It's a tie!";
-      document.getElementById('sd-text').innerHTML = msg;
-    }
-  </script>
 
 </body>
 </html>
